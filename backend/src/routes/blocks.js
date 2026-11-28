@@ -50,7 +50,7 @@ router.get('/page/:pageId', asyncHandler(async (req, res) => {
   `).all(req.params.pageId);
 
   res.json({ blocks });
-});
+}));
 
 // Create block
 router.post('/', asyncHandler(async (req, res) => {

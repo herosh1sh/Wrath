@@ -8,6 +8,9 @@ const userSockets = new Map(); // userId -> Set of socketIds
 const pageRooms = new Map(); // pageId -> Set of socketIds
 const blockLocks = new Map(); // blockId -> { socketId, userId, timestamp }
 
+// Store io instance for use in helper functions
+let ioInstance = null;
+
 function verifySocketToken(token) {
   try {
     return jwt.verify(token, JWT_SECRET);
@@ -16,7 +19,21 @@ function verifySocketToken(token) {
   }
 }
 
+function hashToken(token) {
+  let hash = 0;
+  for (let i = 0; i < token.length; i++) {
+    const char = token.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return Math.abs(hash).toString(16);
+}
+
 export function setupSocketHandlers(io) {
+  // Store io instance for global access
+  ioInstance = io;
+  global.io = io;
+
   io.use((socket, next) => {
     const token = socket.handshake.auth.token || socket.handshake.query.token;
 
@@ -119,7 +136,7 @@ export function setupSocketHandlers(io) {
     for (const [blockId, lock] of blockLocks.entries()) {
       if (now - lock.timestamp > 30000) { // 30 seconds
         blockLocks.delete(blockId);
-        io.to(`page:${lock.pageId}`).emit('block:unlocked', { blockId, userId: lock.userId });
+        ioInstance?.to(`page:${lock.pageId}`).emit('block:unlocked', { blockId, userId: lock.userId });
       }
     }
   }, 10000);
@@ -146,7 +163,7 @@ function joinPage(socket, pageId) {
   // Send current users in page
   const users = [];
   for (const sid of pageRooms.get(pageId) || []) {
-    const s = io.sockets.sockets.get(sid);
+    const s = ioInstance?.sockets?.sockets?.get(sid);
     if (s && s.userId) {
       users.push({ userId: s.userId, username: s.username });
     }
@@ -290,7 +307,7 @@ function handleDisconnect(socket) {
       for (const [blockId, lock] of blockLocks.entries()) {
         if (lock.socketId === socket.id) {
           blockLocks.delete(blockId);
-          io.to(`page:${lock.pageId}`).emit('block:unlocked', { blockId, userId: lock.userId });
+          ioInstance?.to(`page:${lock.pageId}`).emit('block:unlocked', { blockId, userId: lock.userId });
         }
       }
 
@@ -304,30 +321,17 @@ function handleDisconnect(socket) {
   }
 }
 
-function hashToken(token) {
-  let hash = 0;
-  for (let i = 0; i < token.length; i++) {
-    const char = token.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash;
-  }
-  return Math.abs(hash).toString(16);
-}
-
 // Utility: Send notification to user
-export function notifyUser(io, userId, event, data) {
+export function notifyUser(userId, event, data) {
   const sockets = userSockets.get(userId);
-  if (sockets) {
+  if (sockets && ioInstance) {
     for (const socketId of sockets) {
-      io.to(socketId).emit(event, data);
+      ioInstance.to(socketId).emit(event, data);
     }
   }
 }
 
 // Utility: Broadcast to page
-export function broadcastToPage(io, pageId, event, data) {
-  io.to(`page:${pageId}`).emit(event, data);
+export function broadcastToPage(pageId, event, data) {
+  ioInstance?.to(`page:${pageId}`).emit(event, data);
 }
-
-// Make io available globally for routes
-global.io = io;

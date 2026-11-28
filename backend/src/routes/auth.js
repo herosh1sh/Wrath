@@ -72,10 +72,12 @@ router.post('/register', asyncHandler(async (req, res) => {
   createSession(userId, token);
 
   // Set cookie
+  const cookieDomain = process.env.COOKIE_DOMAIN || '.heroshish.ru';
   res.cookie('token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
+    domain: cookieDomain,
     maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
   });
 
@@ -112,10 +114,12 @@ router.post('/login', asyncHandler(async (req, res) => {
   const token = generateToken({ id: user.id, username: user.username });
   createSession(user.id, token);
 
+  const cookieDomain = process.env.COOKIE_DOMAIN || '.heroshish.ru';
   res.cookie('token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
+    domain: cookieDomain,
     maxAge: 7 * 24 * 60 * 60 * 1000
   });
 
@@ -137,10 +141,12 @@ router.post('/logout', asyncHandler(async (req, res) => {
     revokeSession(req.user.id, req.token);
   }
 
+  const cookieDomain = process.env.COOKIE_DOMAIN || '.heroshish.ru';
   res.clearCookie('token', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax'
+    sameSite: 'lax',
+    domain: cookieDomain
   });
 
   res.json({ message: 'Logged out successfully' });
@@ -150,10 +156,12 @@ router.post('/logout', asyncHandler(async (req, res) => {
 router.post('/logout-all', asyncHandler(async (req, res) => {
   revokeAllSessions(req.user.id);
 
+  const cookieDomain = process.env.COOKIE_DOMAIN || '.heroshish.ru';
   res.clearCookie('token', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax'
+    sameSite: 'lax',
+    domain: cookieDomain
   });
 
   res.json({ message: 'Logged out from all sessions' });
@@ -161,6 +169,10 @@ router.post('/logout-all', asyncHandler(async (req, res) => {
 
 // Get current user
 router.get('/me', asyncHandler(async (req, res) => {
+  if (!req.user) {
+    throw new UnauthorizedError('Authentication required');
+  }
+
   const db = getDatabase();
   const user = db.prepare('SELECT id, username, email, display_name, avatar_url, created_at FROM users WHERE id = ?').get(req.user.id);
 

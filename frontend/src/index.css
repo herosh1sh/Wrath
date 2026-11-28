@@ -264,6 +264,11 @@
 @utility animate-scale-in { animation: scale-in var(--duration-fast) var(--ease-out); }
 @utility animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 
+@utility skeleton { @apply animate-pulse bg-background-hover rounded; }
+@utility skeleton-text { @apply h-4 w-full skeleton; }
+@utility skeleton-title { @apply h-8 w-3/4 skeleton; }
+@utility skeleton-avatar { @apply w-10 h-10 rounded-full skeleton; }
+
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes slide-right { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
@@ -479,7 +484,7 @@
 
   /* Block */
   .block {
-    @apply relative group;
+    @apply relative;
   }
 
   .block:hover .block-handle {
@@ -571,11 +576,11 @@
 .token.prolog,
 .token.doctype,
 .token.cdata {
-  @apply text-neutral-500;
+  color: #737373;
 }
 
 .token.punctuation {
-  @apply text-neutral-400;
+  color: #a3a3a3;
 }
 
 .token.property,
@@ -585,7 +590,7 @@
 .token.constant,
 .token.symbol,
 .token.deleted {
-  @apply text-rose-500;
+  color: #f43f5e;
 }
 
 .token.selector,
@@ -594,7 +599,7 @@
 .token.char,
 .token.builtin,
 .token.inserted {
-  @apply text-sage-600;
+  color: #10b981;
 }
 
 .token.operator,
@@ -602,24 +607,24 @@
 .token.url,
 .language-css .token.string,
 .style .token.string {
-  @apply text-amber-500;
+  color: #f59e0b;
 }
 
 .token.atrule,
 .token.attr-value,
 .token.keyword {
-  @apply text-lavender-600;
+  color: #8b5cf6;
 }
 
 .token.function,
 .token.class-name {
-  @apply text-sky-500;
+  color: #0ea5e9;
 }
 
 .token.regex,
 .token.important,
 .token.variable {
-  @apply text-orange-500;
+  color: #f97316;
 }
 
 /* Drag and drop styles */
@@ -637,7 +642,7 @@
 }
 
 .page-exit {
-  @apply animate-fade-in reverse;
+  @apply animate-fade-out;
 }
 
 /* Print styles */

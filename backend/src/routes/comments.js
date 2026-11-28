@@ -41,7 +41,7 @@ router.get('/page/:pageId', asyncHandler(async (req, res) => {
   `).all(req.params.pageId);
 
   res.json({ comments });
-});
+}));  // Fixed: was missing closing paren for router.get
 
 // Get comments for a block
 router.get('/block/:blockId', asyncHandler(async (req, res) => {
@@ -74,7 +74,7 @@ router.get('/block/:blockId', asyncHandler(async (req, res) => {
   `).all(req.params.blockId);
 
   res.json({ comments });
-});
+}));  // Fixed: was missing closing paren for router.get
 
 // Create comment
 router.post('/', asyncHandler(async (req, res) => {

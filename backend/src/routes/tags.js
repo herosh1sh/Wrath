@@ -43,7 +43,7 @@ router.get('/', asyncHandler(async (req, res) => {
   `).all(workspaceId);
 
   res.json({ tags });
-});
+}));  // Fixed: was missing closing paren for router.get
 
 // Create tag
 router.post('/', asyncHandler(async (req, res) => {
